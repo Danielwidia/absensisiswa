@@ -325,8 +325,7 @@
 </div>
 
 <script>
-    // URL Web App dari Google Apps Script Anda
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbyNOxLzOjNWasWlLDrHWk0EiQ00PstcM7e-5U9_ziCUOAhTD-XZMRt7P_DTCN9ptbWz/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbybiecTWdlAn0XtByYacWe9q5JIXOMN7lwzoZAs08McJFbdzJhgrtYdEr5sqkSLRmOQ/exec";
 
     function safeParse(key) {
         try {
@@ -361,9 +360,21 @@
 
     window.addEventListener('load', () => {
         initLife();
-        if (user) showPage('main');
+        if (user) {
+            showPage('main');
+            syncSettings();
+        }
         updateEnv();
     });
+
+    async function syncSettings() {
+        const data = await callGAS({ action: 'getSettings' });
+        if (data && !data.status) {
+            if (data.gps) localStorage.setItem('dorkas_settings_gps', JSON.stringify(data.gps));
+            if (data.jadwal) localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(data.jadwal));
+            updateStudentScheduleDisplay();
+        }
+    }
 
     function showPage(p) {
         document.querySelectorAll('.glass').forEach(el => { el.classList.remove('visible'); el.classList.add('hidden'); });
@@ -401,28 +412,27 @@
             }
         } catch (e) {
             console.error("Koneksi gagal:", e);
-            return { status: 'error', message: "Gagal terhubung ke server (Cek Internet)." };
+            return { status: 'error', message: "Gagal terhubung ke server." };
         }
     }
 
     async function doLogin() {
         const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value;
         if (!u || !p) return alert("Harap isi username dan password.");
-
         if (u.toLowerCase() === 'admin' && p === 'admin321') {
             user = { username: 'admin', nama: 'Administrator', role: 'Admin' };
             loginSuccess();
+            syncSettings();
             return;
         }
-
         setLoader(true);
         const data = await callGAS({ action: 'login', username: u, password: p });
         setLoader(false);
-
         if (data && data.status === 'success') {
             user = data;
             user.username = u;
             loginSuccess();
+            syncSettings();
         } else {
             alert("Gagal masuk: " + (data ? data.message : "Cek koneksi"));
         }
@@ -434,19 +444,16 @@
               u = document.getElementById(prefix + 'user').value,
               p = document.getElementById(prefix + 'pass').value,
               wa = document.getElementById(prefix + 'wa').value;
-
         if (!nama || !u || !p) return alert("Isi semua data!");
-
         setLoader(true);
         const data = await callGAS({ action: 'register', nama, username: u, password: p, wa });
         setLoader(false);
-
         if (data && data.status === 'success') {
-            alert("Pendaftaran Berhasil Terkirim ke Google Sheets!");
+            alert("Pendaftaran Berhasil!");
             if (type === 'siswa') showPage('login');
             document.querySelectorAll(`#page-${type === 'admin' ? 'admin-siswa' : 'register-siswa'} input`).forEach(i => i.value = '');
         } else {
-            alert("Gagal Daftar: " + (data ? data.message : "Terjadi kesalahan di server Google Sheets."));
+            alert("Gagal Daftar: " + (data ? data.message : "Error server"));
         }
     }
 
@@ -485,14 +492,13 @@
         setLoader(true);
         const data = await callGAS({ action: 'rekap', tgl: tgl });
         setLoader(false);
-
         const body = document.getElementById('rekap-body');
         body.innerHTML = "";
         if (data && Array.isArray(data)) {
             if(data.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>';
             data.forEach(d => { body.innerHTML += `<tr><td>${d.tgl}</td><td>${d.nama}</td><td>${d.masuk}</td><td>${d.pulang}</td><td>${d.status}</td><td>${d.jarak || '-'}</td></tr>`; });
         } else {
-            alert("Gagal memuat data Rekap.");
+            alert("Gagal memuat data.");
         }
     }
 
@@ -536,16 +542,26 @@
         }
     }
 
-    function saveSettings(type) {
+    async function saveSettings(type) {
         setLoader(true);
+        let settingsData = {};
         if (type === 'jadwal') {
             const schedules = {};
             ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'].forEach(d => { schedules[d] = { in: document.getElementById('in-' + d).value, out: document.getElementById('out-' + d).value }; });
-            localStorage.setItem('dorkas_settings_jadwal', JSON.stringify({...schedules, message: document.getElementById('set-notif-msg').value}));
+            settingsData = {...schedules, message: document.getElementById('set-notif-msg').value};
+            localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(settingsData));
         } else if (type === 'gps') {
-            localStorage.setItem('dorkas_settings_gps', JSON.stringify({ lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value }));
+            settingsData = { lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value };
+            localStorage.setItem('dorkas_settings_gps', JSON.stringify(settingsData));
         }
-        setTimeout(() => { alert("Pengaturan disimpan secara lokal!"); setLoader(false); }, 500);
+
+        const data = await callGAS({ action: 'saveSettings', type: type, settings: settingsData });
+        setLoader(false);
+        if (data && data.status === 'success') {
+            alert("Pengaturan berhasil disimpan ke Cloud!");
+        } else {
+            alert("Tersimpan lokal, tapi gagal ke Cloud: " + (data ? data.message : "Cek koneksi"));
+        }
     }
 
     function updateStudentScheduleDisplay() {
