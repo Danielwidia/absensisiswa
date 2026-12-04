@@ -104,18 +104,15 @@
     <div id="sun"></div>
     <div id="moon"></div>
 
-    <!-- Elemen Awan Dinamis -->
     <div class="cloud" style="width: 120px; height: 40px; top: 15%; animation-duration: 45s;"></div>
     <div class="cloud" style="width: 180px; height: 50px; top: 10%; animation-duration: 70s; animation-delay: -20s;"></div>
 
-    <!-- Elemen Burung -->
     <div class="bird" style="top: 20%; animation-delay: 5s;"></div>
     <div class="bird" style="top: 35%; animation-delay: 15s;"></div>
 
     <div class="mountain mt-back"></div>
     <div class="mountain mt-front"></div>
 
-    <!-- Elemen Pohon -->
     <div class="tree" style="left: 8%;"></div>
     <div class="tree" style="left: 20%; height: 95px; background: #0f2e1a;"></div>
     <div class="tree" style="left: 85%; height: 70px;"></div>
@@ -133,7 +130,7 @@
         <div style="margin-bottom: 20px;">
             <img src="Icon.png" alt="Logo" style="width: 65px; border-radius: 18px; box-shadow: 0 8px 15px rgba(0,0,0,0.1);">
             <h2 style="margin: 10px 0 5px 0; font-weight: 800; letter-spacing: -1px; font-size: 1.5em;">DORKAS ABSENSI</h2>
-            <p style="font-size: 0.85em; opacity: 0.7;">Sistem Presensi Siswa Berbasis Online</p>
+            <p style="font-size: 0.85em; opacity: 0.7;">Sistem Presensi Siswa Berbasis GPS</p>
         </div>
 
         <div style="text-align: left;">
@@ -173,48 +170,65 @@
         <h2 id="display-nama-siswa" style="margin: 5px 0 10px 0; font-size: 1.8em; color: #111;">Siswa</h2>
         <div id="student-schedule-info" style="font-size: 0.8em; color: #2193b0; font-weight: 600; margin-bottom: 20px; background: rgba(33, 147, 176, 0.1); padding: 6px 12px; border-radius: 10px; display: inline-block;">Memuat Jadwal...</div>
 
-        <div id="clock-siswa" style="font-size: 3.5em; font-weight: 800; color: #2193b0; line-height: 1; margin-bottom: 25px; text-shadow: 0 5px 10px rgba(33, 147, 176, 0.2);">00:00</div>
+        <div id="clock-siswa" style="font-size: 3.5em; font-weight: 800; margin-bottom: 25px; color: #111;">00:00</div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button onclick="handleAbsen('Masuk')" style="background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);">ABSEN MASUK</button>
-            <button onclick="handleAbsen('Pulang')" style="background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);">ABSEN PULANG</button>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+            <button onclick="handleAbsen('Masuk')" class="success" style="padding: 25px 0; font-size: 1em;">ABSEN MASUK</button>
+            <button onclick="handleAbsen('Pulang')" style="padding: 25px 0; font-size: 1em;">ABSEN PULANG</button>
         </div>
-        <button onclick="handleAbsen('Izin')" class="secondary" style="margin-top: 8px;">IZIN / SAKIT</button>
-        <button onclick="logout()" class="danger" style="margin-top: 20px;">LOGOUT</button>
+        <button onclick="handleAbsen('Izin')" class="secondary">IZIN / SAKIT</button>
+        <button onclick="logout()" class="danger" style="margin-top: 20px; font-size: 0.75em;">KELUAR AKUN</button>
     </div>
 
     <!-- DASHBOARD ADMIN -->
-    <div id="page-main-admin" class="glass hidden">
-        <h4 id="greet-admin" style="margin:0; color: #555; font-size: 0.8em;">ADMIN PANEL</h4>
-        <h2 id="display-nama-admin" style="margin: 5px 0 25px 0; font-size: 1.7em; color: #111;">Administrator</h2>
-        <div id="clock-admin" style="font-size: 3em; font-weight: 800; color: #e67e22; line-height: 1; margin-bottom: 25px;">00:00</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <button onclick="showPage('admin-rekap')">Rekap Absensi</button>
-            <button onclick="showPage('admin-siswa')">Daftar Siswa</button>
-            <button onclick="showPage('admin-jadwal')" class="secondary">Atur Jadwal</button>
-            <button onclick="showPage('admin-gps')" class="secondary">Titik Lokasi GPS</button>
+    <div id="page-main-admin" class="glass hidden wide">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; text-align: left;">
+            <div>
+                <h4 id="greet-admin" style="margin:0; color: #555; font-size: 0.8em; text-transform: uppercase;">SELAMAT DATANG</h4>
+                <h2 id="display-nama-admin" style="margin: 5px 0 0 0; font-size: 1.8em;">Administrator</h2>
+            </div>
+            <div id="clock-admin" style="font-size: 1.8em; font-weight: 800; opacity: 0.8;">00:00</div>
         </div>
-        <button onclick="logout()" class="danger" style="margin-top: 15px;">LOGOUT</button>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            <div onclick="showPage('admin-rekap')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
+                <div style="font-size: 1.5em; margin-bottom: 8px;">📊</div>
+                <div style="font-weight: 700; font-size: 0.85em;">REKAP ABSEN</div>
+            </div>
+            <div onclick="showPage('admin-siswa')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
+                <div style="font-size: 1.5em; margin-bottom: 8px;">👥</div>
+                <div style="font-weight: 700; font-size: 0.85em;">DATA SISWA</div>
+            </div>
+            <div onclick="showPage('admin-jadwal')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
+                <div style="font-size: 1.5em; margin-bottom: 8px;">⏰</div>
+                <div style="font-weight: 700; font-size: 0.85em;">SET JADWAL</div>
+            </div>
+            <div onclick="showPage('admin-gps')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
+                <div style="font-size: 1.5em; margin-bottom: 8px;">📍</div>
+                <div style="font-weight: 700; font-size: 0.85em;">TITIK GPS</div>
+            </div>
+        </div>
+        <button onclick="logout()" class="danger" style="width: auto; padding: 10px 30px; font-size: 0.75em;">KELUAR SISTEM</button>
     </div>
 
-    <!-- ADMIN: REKAP ABSENSI -->
+    <!-- ADMIN: REKAP -->
     <div id="page-admin-rekap" class="glass wide hidden">
-        <h3 style="margin: 0 0 15px 0; font-size: 1.3em;">Laporan Kehadiran Siswa</h3>
-        <div style="display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center;">
-            <input type="date" id="filter-tgl" style="margin-bottom: 0; width: 180px; padding: 10px;">
-            <button onclick="loadRekap()" style="width: auto; padding: 0 20px;">CARI DATA</button>
-            <button onclick="exportToExcel()" class="success" style="width: auto; padding: 0 20px;">UNDUH EXCEL</button>
+        <h3 style="margin-top: 0;">Rekapitulasi Absensi</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;">
+            <input type="date" id="filter-tgl" style="width: 180px; margin: 0;">
+            <button onclick="loadRekap()" style="width: 140px; margin: 0;">TAMPILKAN</button>
+            <button onclick="exportToExcel()" class="success" style="width: 160px; margin: 0;">CETAK EXCEL</button>
         </div>
         <div class="table-container">
             <table id="rekap-table">
                 <thead>
                     <tr>
                         <th>Tgl</th>
-                        <th>Nama Siswa</th>
+                        <th>Nama</th>
                         <th>Masuk</th>
                         <th>Pulang</th>
                         <th>Status</th>
-                        <th>Jarak (m)</th>
+                        <th>Jarak</th>
                     </tr>
                 </thead>
                 <tbody id="rekap-body">
@@ -237,13 +251,11 @@
         <button onclick="showPage('main')" class="secondary">KEMBALI</button>
     </div>
 
-    <!-- ADMIN: ATUR JADWAL (UPDATE: SENIN-SABTU) -->
+    <!-- ADMIN: ATUR JADWAL -->
     <div id="page-admin-jadwal" class="glass hidden" style="max-width: 500px;">
         <h3 style="margin-top: 0; font-size: 1.3em;">Jadwal Operasional Sekolah</h3>
         <p style="font-size: 0.8em; opacity: 0.7; margin-bottom: 10px;">Tentukan jam masuk & pulang setiap harinya.</p>
-
         <button onclick="copyMondayTimes()" class="link" style="margin-bottom: 12px; font-size: 0.75em;">+ SAMAKAN SEMUA HARI DENGAN SENIN</button>
-
         <div style="max-height: 320px; overflow-y: auto; padding-right: 8px; margin-bottom: 12px;">
             <div class="day-config">
                 <h4>SENIN</h4>
@@ -288,10 +300,8 @@
                 </div>
             </div>
         </div>
-
         <label>Pesan Notifikasi Pengingat</label>
         <input type="text" id="set-notif-msg" placeholder="Jangan lupa absen ya hari ini!">
-
         <button onclick="saveSettings('jadwal')" class="success">SIMPAN JADWAL</button>
         <button onclick="showPage('main')" class="secondary">KEMBALI</button>
     </div>
@@ -315,8 +325,26 @@
 </div>
 
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbzOKVItBQvl0Hj_22D3mWPO4vfTJNRNgFcSJPwLto6Fz_urVfyx2gy5js6ebPdMtmE/exec";
-    let user = JSON.parse(localStorage.getItem('dorkas_user'));
+    // URL Web App dari Google Apps Script Anda
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyJVdChuQAg55N8I05PYfwadMUcQE4Ropzm_d8NlC8KxfCYmBBX9ZkR_bFvVGuRl2M/exec";
+
+    function safeParse(key) {
+        try {
+            const data = localStorage.getItem(key);
+            if (!data) return null;
+            if (data.trim().startsWith('{') || data.trim().startsWith('[')) {
+                return JSON.parse(data);
+            }
+            localStorage.removeItem(key);
+            return null;
+        } catch (e) {
+            console.error("Gagal memproses data " + key + ":", e);
+            localStorage.removeItem(key);
+            return null;
+        }
+    }
+
+    let user = safeParse('dorkas_user');
 
     function initLife() {
         const starsLayer = document.getElementById('stars-layer');
@@ -352,21 +380,73 @@
         if (p === 'admin-jadwal' || p === 'admin-gps') loadSettings(p.split('-')[1]);
     }
 
+    async function callGAS(body) {
+        if (!GAS_URL || GAS_URL.includes("GANTI_DENGAN")) {
+            alert("URL Google Apps Script belum diatur!");
+            return null;
+        }
+        try {
+            const response = await fetch(GAS_URL, {
+                method: 'POST',
+                mode: 'cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(body)
+            });
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                console.error("Bukan JSON:", text);
+                return { status: 'error', message: text };
+            }
+        } catch (e) {
+            console.error("Koneksi gagal:", e);
+            return { status: 'error', message: "Gagal terhubung ke server (Cek Internet)." };
+        }
+    }
+
     async function doLogin() {
         const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value;
         if (!u || !p) return alert("Harap isi username dan password.");
+
         if (u.toLowerCase() === 'admin' && p === 'admin321') {
             user = { username: 'admin', nama: 'Administrator', role: 'Admin' };
             loginSuccess();
+            return;
+        }
+
+        setLoader(true);
+        const data = await callGAS({ action: 'login', username: u, password: p });
+        setLoader(false);
+
+        if (data && data.status === 'success') {
+            user = data;
+            user.username = u;
+            loginSuccess();
         } else {
-            setLoader(true);
-            try {
-                const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'login', username: u, password: p }) });
-                const data = await res.json();
-                if (data.status === 'success') { user = data; user.username = u; loginSuccess(); }
-                else alert("Gagal masuk. Akun tidak ditemukan.");
-            } catch (e) { alert("Kesalahan koneksi."); }
-            setLoader(false);
+            alert("Gagal masuk: " + (data ? data.message : "Cek koneksi"));
+        }
+    }
+
+    async function doRegister(type) {
+        const prefix = type === 'admin' ? 'adm-r-' : 'reg-';
+        const nama = document.getElementById(prefix + 'nama').value,
+              u = document.getElementById(prefix + 'user').value,
+              p = document.getElementById(prefix + 'pass').value,
+              wa = document.getElementById(prefix + 'wa').value;
+
+        if (!nama || !u || !p) return alert("Isi semua data!");
+
+        setLoader(true);
+        const data = await callGAS({ action: 'register', nama, username: u, password: p, wa });
+        setLoader(false);
+
+        if (data && data.status === 'success') {
+            alert("Pendaftaran Berhasil Terkirim ke Google Sheets!");
+            if (type === 'siswa') showPage('login');
+            document.querySelectorAll(`#page-${type === 'admin' ? 'admin-siswa' : 'register-siswa'} input`).forEach(i => i.value = '');
+        } else {
+            alert("Gagal Daftar: " + (data ? data.message : "Terjadi kesalahan di server Google Sheets."));
         }
     }
 
@@ -375,21 +455,20 @@
 
     async function handleAbsen(tipe) {
         if (!navigator.geolocation) return alert("Browser tidak mendukung GPS.");
-        const settings = JSON.parse(localStorage.getItem('dorkas_settings_gps'));
+        const settings = safeParse('dorkas_settings_gps');
         if (!settings || !settings.lat) return alert("Admin belum mengatur titik lokasi sekolah.");
+
         setLoader(true);
         navigator.geolocation.getCurrentPosition(async (pos) => {
-            const latSiswa = pos.coords.latitude, lngSiswa = pos.coords.longitude;
-            const jarak = calculateDistance(latSiswa, lngSiswa, parseFloat(settings.lat), parseFloat(settings.lng));
+            const jarak = calculateDistance(pos.coords.latitude, pos.coords.longitude, parseFloat(settings.lat), parseFloat(settings.lng));
             if (tipe !== 'Izin' && jarak > parseFloat(settings.radius)) {
                 setLoader(false);
                 return alert(`Terlalu jauh! Jarak: ${Math.round(jarak)}m.`);
             }
-            try {
-                await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'absen', nama: user.nama, username: user.username, tipe: tipe, jarak: Math.round(jarak) }) });
-                alert("Absensi berhasil!");
-            } catch (e) { alert("Absen berhasil (Simulasi Lokal)"); }
+            const data = await callGAS({ action: 'absen', nama: user.nama, username: user.username, tipe: tipe, jarak: Math.round(jarak) });
             setLoader(false);
+            if (data && data.status === 'success') alert("Absensi berhasil dicatat!");
+            else alert("Gagal absen: " + (data ? data.message : "Error"));
         }, (err) => { setLoader(false); alert("Gagal ambil lokasi. Aktifkan GPS Anda."); });
     }
 
@@ -400,43 +479,21 @@
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    async function doRegister(type) {
-        const prefix = type === 'admin' ? 'adm-r-' : 'reg-';
-        const nama = document.getElementById(prefix + 'nama').value,
-              u = document.getElementById(prefix + 'user').value,
-              p = document.getElementById(prefix + 'pass').value,
-              wa = document.getElementById(prefix + 'wa').value;
-        if (!nama || !u || !p) return alert("Isi semua data!");
-        setLoader(true);
-        try {
-            await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'register', nama, username: u, password: p, wa }) });
-            alert(type === 'admin' ? "Siswa didaftarkan!" : "Pendaftaran berhasil! Silakan login.");
-            if (type === 'siswa') showPage('login');
-            document.querySelectorAll(`#page-${type === 'admin' ? 'admin-siswa' : 'register-siswa'} input`).forEach(i => i.value = '');
-        } catch (e) {
-            alert(type === 'admin' ? "Siswa didaftarkan (Simulasi)" : "Pendaftaran berhasil (Simulasi)!");
-            if (type === 'siswa') showPage('login');
-        }
-        setLoader(false);
-    }
-
     async function loadRekap() {
         const tgl = document.getElementById('filter-tgl').value;
         if(!tgl) return alert("Pilih tanggal terlebih dahulu!");
         setLoader(true);
-        try {
-            const res = await fetch(GAS_URL + "?action=rekap&tgl=" + tgl);
-            const data = await res.json();
-            const body = document.getElementById('rekap-body');
-            body.innerHTML = "";
-            if(data.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>';
-            data.forEach(d => {
-                body.innerHTML += `<tr><td>${d.tgl}</td><td>${d.nama}</td><td>${d.masuk}</td><td>${d.pulang}</td><td>${d.status}</td><td>${d.jarak || '-'}</td></tr>`;
-            });
-        } catch(e) {
-            document.getElementById('rekap-body').innerHTML = `<tr><td>${tgl}</td><td>Siswa Contoh</td><td>07:05</td><td>13:10</td><td>Hadir</td><td>12m</td></tr>`;
-        }
+        const data = await callGAS({ action: 'rekap', tgl: tgl });
         setLoader(false);
+
+        const body = document.getElementById('rekap-body');
+        body.innerHTML = "";
+        if (data && Array.isArray(data)) {
+            if(data.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>';
+            data.forEach(d => { body.innerHTML += `<tr><td>${d.tgl}</td><td>${d.nama}</td><td>${d.masuk}</td><td>${d.pulang}</td><td>${d.status}</td><td>${d.jarak || '-'}</td></tr>`; });
+        } else {
+            alert("Gagal memuat data Rekap.");
+        }
     }
 
     function exportToExcel() {
@@ -461,15 +518,12 @@
     function copyMondayTimes() {
         const days = ['selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
         const inTime = document.getElementById('in-senin').value, outTime = document.getElementById('out-senin').value;
-        days.forEach(d => {
-            document.getElementById('in-' + d).value = inTime;
-            document.getElementById('out-' + d).value = outTime;
-        });
+        days.forEach(d => { document.getElementById('in-' + d).value = inTime; document.getElementById('out-' + d).value = outTime; });
         alert("Jam Senin berhasil disalin.");
     }
 
     function loadSettings(type) {
-        const saved = JSON.parse(localStorage.getItem('dorkas_settings_' + type));
+        const saved = safeParse('dorkas_settings_' + type);
         if (!saved) return;
         if (type === 'jadwal') {
             const days = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
@@ -484,24 +538,20 @@
 
     function saveSettings(type) {
         setLoader(true);
-        let data = { action: 'saveSettings', type: type };
         if (type === 'jadwal') {
             const schedules = {};
             ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'].forEach(d => { schedules[d] = { in: document.getElementById('in-' + d).value, out: document.getElementById('out-' + d).value }; });
-            data.schedules = schedules;
-            data.message = document.getElementById('set-notif-msg').value;
-            localStorage.setItem('dorkas_settings_jadwal', JSON.stringify({...schedules, message: data.message}));
+            localStorage.setItem('dorkas_settings_jadwal', JSON.stringify({...schedules, message: document.getElementById('set-notif-msg').value}));
         } else if (type === 'gps') {
-            data.gps = { lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value };
-            localStorage.setItem('dorkas_settings_gps', JSON.stringify(data.gps));
+            localStorage.setItem('dorkas_settings_gps', JSON.stringify({ lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value }));
         }
-        setTimeout(() => { alert("Pengaturan disimpan!"); setLoader(false); }, 1000);
+        setTimeout(() => { alert("Pengaturan disimpan secara lokal!"); setLoader(false); }, 500);
     }
 
     function updateStudentScheduleDisplay() {
         const days = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
         const dayIdx = new Date().getDay(), dayName = days[dayIdx];
-        const schedule = JSON.parse(localStorage.getItem('dorkas_settings_jadwal')), infoEl = document.getElementById('student-schedule-info');
+        const schedule = safeParse('dorkas_settings_jadwal'), infoEl = document.getElementById('student-schedule-info');
         if (dayName === 'minggu') { infoEl.innerText = "Hari Minggu: Libur Sekolah"; return; }
         if (schedule && schedule[dayName]) { infoEl.innerText = `Jadwal Hari ${dayName.toUpperCase()}: ${schedule[dayName].in} - ${schedule[dayName].out}`; }
         else { infoEl.innerText = "Jadwal Belum Diatur Admin"; }
