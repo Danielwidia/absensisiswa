@@ -6,593 +6,399 @@
     <title>Absensi Siswa Dorkas</title>
     <link rel="icon" type="image/png" href="Icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Pustaka Deteksi Wajah Real-time -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
     <style>
         :root {
-            --t-speed: 5s;
-            --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.85) 100%);
-            --sky-glow: rgba(255, 255, 255, 0.2);
-            --mt-color: #1a2a3a;
-            --rim-light: rgba(255, 255, 255, 0.2);
+            --t-speed: 4s;
+            --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.85) 100%);
         }
 
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
-            overflow-x: hidden; overflow-y: auto;
+            overflow: hidden;
             font-family: 'Poppins', sans-serif;
             background: #111;
         }
 
-        /* --- Realistic Dynamic Environment --- */
+        /* --- LINGKUNGAN DINAMIS (FULL ANIMATION) --- */
         #sky { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; transition: background var(--t-speed) ease-in-out; overflow: hidden; }
-        #sky-glow { position: absolute; width: 200%; height: 200%; top: -50%; left: -50%; background: radial-gradient(circle at 50% 50%, var(--sky-glow) 0%, transparent 60%); transition: all var(--t-speed) cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; mix-blend-mode: overlay; }
 
-        .pagi { background: linear-gradient(180deg, #4facfe 0%, #f093fb 60%, #ff8c00 100%); }
-        .siang { background: linear-gradient(180deg, #2193b0 0%, #6dd5fa 50%, #b3e5fc 100%); }
-        .sore { background: linear-gradient(180deg, #2c3e50 0%, #fd746c 50%, #ff4e50 100%); }
-        .malam { background: linear-gradient(180deg, #0f2027 0%, #203a43 50%, #2c5364 100%); }
+        .pagi { background: linear-gradient(180deg, #4facfe 0%, #ff8c00 100%); }
+        .siang { background: linear-gradient(180deg, #2193b0 0%, #6dd5fa 100%); }
+        .senja { background: linear-gradient(180deg, #ff5e62 0%, #ff9966 100%); }
+        .malam { background: linear-gradient(180deg, #0f2027 0%, #2c5364 100%); }
 
-        /* Matahari & Bulan dengan Animasi */
-        #sun { position: absolute; top: 70px; right: 10%; width: 130px; height: 130px; background: radial-gradient(circle, #fff 10%, #ffdf00 40%, #ff8c00 100%); border-radius: 50%; box-shadow: 0 0 100px rgba(255, 200, 0, 0.6); transition: all var(--t-speed) cubic-bezier(0.4, 0, 0.2, 1); filter: blur(1px); animation: floatEnv 10s ease-in-out infinite; }
-        #moon { position: absolute; top: 80px; left: 15%; width: 95px; height: 95px; background: radial-gradient(circle, #f5f7fa 30%, #c3cfe2 100%); border-radius: 50%; box-shadow: 0 0 50px rgba(255, 255, 255, 0.3); display: none; transition: all var(--t-speed) cubic-bezier(0.4, 0, 0.2, 1); animation: floatEnv 12s ease-in-out infinite; }
+        .stars { position: absolute; width: 100%; height: 100%; background: url('https://www.transparenttextures.com/patterns/stardust.png'); opacity: 0; transition: 2s; }
+        .malam .stars { opacity: 0.8; animation: twinkle 3s infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } }
 
-        /* Awan Dinamis */
-        .cloud { position: absolute; background: rgba(255,255,255,0.6); border-radius: 50px; z-index: 2; animation: moveCloud 60s linear infinite; }
-        .cloud::after { content: ''; position: absolute; width: 50%; height: 100%; background: inherit; border-radius: 50%; top: -40%; left: 25%; }
+        .celestial {
+            position: absolute; width: 90px; height: 90px; border-radius: 50%;
+            transition: all 5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 2;
+        }
+        .pagi .celestial { background: #ffce54; box-shadow: 0 0 60px #ffce54; top: 20%; left: 15%; }
+        .siang .celestial { background: #fff275; box-shadow: 0 0 80px #fff275; top: 10%; left: 50%; transform: translateX(-50%); }
+        .senja .celestial { background: #ff5e62; box-shadow: 0 0 60px #ff5e62; top: 65%; left: 80%; }
+        .malam .celestial { background: #fdfdfd; box-shadow: 0 0 40px #fdfdfd; top: 15%; left: 75%; }
 
-        /* Burung Terbang */
-        .bird { position: absolute; width: 20px; height: 10px; border-top: 2px solid rgba(0,0,0,0.2); border-radius: 50% 50% 0 0; z-index: 5; animation: flyBird 25s linear infinite; }
+        .clouds { position: absolute; width: 100%; height: 100%; top: 0; z-index: 3; pointer-events: none; }
+        .cloud { position: absolute; background: white; border-radius: 50px; opacity: 0.4; animation: drift linear infinite; }
+        .cloud::after, .cloud::before { content: ''; position: absolute; background: white; border-radius: 50%; }
+        .cloud::after { width: 50px; height: 50px; top: -20px; left: 15px; }
+        .cloud::before { width: 40px; height: 40px; top: -15px; right: 15px; }
+        .c1 { width: 120px; height: 40px; top: 15%; animation-duration: 45s; }
+        .c2 { width: 180px; height: 50px; top: 30%; animation-duration: 60s; animation-delay: -15s; }
+        .c3 { width: 100px; height: 35px; top: 10%; animation-duration: 50s; animation-delay: -30s; }
+        @keyframes drift { from { left: -250px; } to { left: 110%; } }
 
-        /* Pohon Bergoyang */
-        .tree { position: absolute; bottom: 0; width: 35px; height: 80px; background: #0a1a0f; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); z-index: 4; transform-origin: bottom; animation: swayTree 4s ease-in-out infinite; }
+        .birds { position: absolute; width: 100%; height: 100%; top: 0; z-index: 4; pointer-events: none; opacity: 0; transition: 1s; }
+        .pagi .birds, .siang .birds, .senja .birds { opacity: 1; }
+        .bird { position: absolute; width: 30px; height: 15px; border-top: 3px solid #333; border-radius: 50%; animation: fly 15s infinite linear; }
+        @keyframes fly { 0% { left: -100px; top: 20%; transform: rotate(0deg); } 100% { left: 110%; top: 20%; transform: rotate(0deg); } }
 
-        .mountain { position: absolute; bottom: 0; width: 100%; transition: all var(--t-speed) ease-in-out; }
-        .mt-back { height: 48vh; background: var(--mt-color); opacity: 0.4; z-index: 2; clip-path: polygon(0% 100%, 20% 45%, 40% 75%, 60% 40%, 85% 80%, 100% 100%); }
-        .mt-front { height: 35vh; background: var(--mt-color); opacity: 1; z-index: 3; clip-path: polygon(0% 100%, 15% 65%, 35% 90%, 55% 60%, 75% 85%, 90% 65%, 100% 100%); border-top: 2px solid var(--rim-light); }
+        .mountains { position: absolute; bottom: 0; width: 100%; height: 35%; z-index: 5; display: flex; align-items: flex-end; pointer-events: none; }
+        .mtn { width: 0; height: 0; border-left: 180px solid transparent; border-right: 180px solid transparent; border-bottom: 220px solid rgba(0, 0, 0, 0.1); margin-left: -100px; transition: 4s; }
+        .mtn-large { border-bottom-width: 320px; border-bottom-color: rgba(0,0,0,0.15); margin-left: -150px; }
+        .malam .mtn { border-bottom-color: rgba(0, 0, 0, 0.6); }
 
-        /* Keyframes Lingkungan */
-        @keyframes floatEnv { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        @keyframes moveCloud { from { left: -250px; } to { left: 100%; } }
-        @keyframes flyBird { 0% { left: -50px; transform: translateY(0); } 50% { transform: translateY(-30px); } 100% { left: 100%; transform: translateY(0); } }
-        @keyframes swayTree { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        .tree-line { position: absolute; bottom: 0; width: 100%; height: 15%; z-index: 6; display: flex; justify-content: space-around; align-items: flex-end; pointer-events: none; }
+        .tree { width: 50px; height: 100px; position: relative; animation: sway 5s infinite ease-in-out; transform-origin: bottom; }
+        .trunk { width: 12px; height: 40px; background: #5D4037; margin: 0 auto; border-radius: 4px; }
+        .leaves { width: 50px; height: 70px; background: #2E7D32; border-radius: 50% 50% 30% 30%; box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2); }
+        @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 
-        /* --- UI Components --- */
-        .container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; position: relative; z-index: 100; }
-        .glass { background: var(--glass-bg); backdrop-filter: blur(35px); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 30px; padding: 25px 30px; width: 100%; max-width: 380px; color: #111; box-shadow: 0 35px 70px -15px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255,255,255,0.3); text-align: center; transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-        .glass.wide { max-width: 900px; border-radius: 30px; }
-
-        input, select { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 14px; border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.8); outline: none; box-sizing: border-box; font-family: inherit; font-size: 0.95em; }
-        label { display: block; text-align: left; margin: 0 0 6px 10px; font-weight: 600; font-size: 0.85em; color: #555; }
-
-        button { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #2193b0 0%, #6dd5fa 100%); color: white; font-weight: 700; cursor: pointer; transition: 0.3s; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9em; }
-        button:hover { transform: translateY(-3px) scale(1.01); box-shadow: 0 8px 15px rgba(33, 147, 176, 0.3); }
-        button:active { transform: scale(0.98); }
-        button.secondary { background: #7f8c8d; box-shadow: 0 8px 15px rgba(127, 140, 141, 0.2); }
-        button.danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); box-shadow: 0 8px 15px rgba(231, 76, 60, 0.2); }
-        button.success { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
-
-        .table-container { width: 100%; overflow-x: auto; margin-top: 15px; border-radius: 15px; }
-        table { width: 100%; border-collapse: collapse; background: white; font-size: 0.8em; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
-        th { background: #f8f9fa; color: #777; text-transform: uppercase; letter-spacing: 1px; }
-
-        .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.9); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
-        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #2193b0; border-radius: 50%; animation: spin 1s linear infinite; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
+        /* --- UI STYLING --- */
+        .container { position: relative; z-index: 100; height: 100vh; width: 100%; display: flex; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .glass {
+            background: var(--glass-bg); backdrop-filter: blur(35px); border: 2.5px solid rgba(255, 255, 255, 0.5);
+            border-radius: 40px; padding: 35px; width: 100%; max-width: 380px; text-align: center;
+            box-shadow: 0 25px 65px rgba(0,0,0,0.45); color: #111;
+        }
+        .glass.wide { max-width: 900px; }
         .hidden { display: none !important; }
-        .visible { display: block !important; }
+        .visible { display: block !important; animation: popIn 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67); }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.9) translateY(40px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 
-        .day-config { background: rgba(0,0,0,0.03); padding: 12px; border-radius: 12px; margin-bottom: 8px; text-align: left; }
-        .day-config h4 { margin: 0 0 8px 0; color: #333; font-size: 0.85em; border-left: 4px solid #2193b0; padding-left: 8px; }
-        .time-row { display: flex; gap: 8px; }
-        .time-row div { flex: 1; }
+        input, select, textarea { width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 18px; border: 1px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.85); outline: none; box-sizing: border-box; font-family: inherit; font-size: 1em; }
+        button { width: 100%; padding: 16px; border-radius: 18px; border: none; background: linear-gradient(135deg, #2193b0 0%, #6dd5fa 100%); color: white; font-weight: 700; cursor: pointer; transition: 0.3s; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.5px; box-shadow: 0 5px 15px rgba(33,147,176,0.4); }
+        button:hover { transform: translateY(-4px); }
+        button.success { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); }
+        button.danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        button.secondary { background: #7f8c8d; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-        .link { background: none; color: #2193b0; text-transform: none; padding: 0; width: auto; font-weight: 400; box-shadow: none; margin: 0; }
-        .link:hover { transform: none; box-shadow: none; text-decoration: underline; }
+        .clock { font-size: 3.5em; font-weight: 800; margin: 15px 0; color: #111; }
+        .quote { font-size: 0.9em; font-style: italic; opacity: 0.85; margin-bottom: 25px; min-height: 3em; display: flex; align-items: center; justify-content: center; }
 
-        .star { position: absolute; background: white; border-radius: 50%; width: 2px; height: 2px; opacity: 0.5; animation: twinkle var(--d) infinite; }
-        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        .gps-status { padding: 12px; border-radius: 16px; font-size: 0.85em; margin-bottom: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .gps-in { background: rgba(46, 204, 113, 0.2); color: #1b5e20; border: 2px solid #2ecc71; }
+        .gps-out { background: rgba(231, 76, 60, 0.2); color: #b71c1c; border: 2px solid #e74c3c; }
 
-        .copyright { position: fixed; bottom: 10px; width: 100%; text-align: center; color: rgba(255,255,255,0.5); font-size: 0.65em; letter-spacing: 2px; z-index: 5; }
+        .table-container { width: 100%; overflow-x: auto; margin-top: 15px; border-radius: 15px; background: white; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+
+        .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.96); z-index: 3000; display: none; align-items: center; justify-content: center; flex-direction: column; }
+        .spinner { width: 55px; height: 55px; border: 6px solid #f3f3f3; border-top: 6px solid #2193b0; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .copyright { position: fixed; bottom: 20px; width: 100%; text-align: center; color: rgba(255,255,255,0.7); font-size: 0.75em; letter-spacing: 2.5px; z-index: 5; font-weight: 600; }
     </style>
 </head>
 <body>
 
 <div id="sky" class="siang">
-    <div id="sky-glow"></div>
-    <div id="stars-layer"></div>
-    <div id="sun"></div>
-    <div id="moon"></div>
-
-    <div class="cloud" style="width: 120px; height: 40px; top: 15%; animation-duration: 45s;"></div>
-    <div class="cloud" style="width: 180px; height: 50px; top: 10%; animation-duration: 70s; animation-delay: -20s;"></div>
-
-    <div class="bird" style="top: 20%; animation-delay: 5s;"></div>
-    <div class="bird" style="top: 35%; animation-delay: 15s;"></div>
-
-    <div class="mountain mt-back"></div>
-    <div class="mountain mt-front"></div>
-
-    <div class="tree" style="left: 8%;"></div>
-    <div class="tree" style="left: 20%; height: 95px; background: #0f2e1a;"></div>
-    <div class="tree" style="left: 85%; height: 70px;"></div>
-    <div class="tree" style="left: 93%; height: 90px; background: #0f2e1a;"></div>
+    <div class="stars"></div>
+    <div class="celestial"></div>
+    <div class="clouds">
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+    </div>
+    <div class="birds">
+        <div class="bird" style="top:15%;"></div>
+        <div class="bird" style="top:25%; animation-delay: -5s;"></div>
+    </div>
+    <div class="mountains">
+        <div class="mtn"></div>
+        <div class="mtn mtn-large"></div>
+        <div class="mtn"></div>
+    </div>
+    <div class="tree-line">
+        <div class="tree"><div class="leaves"></div><div class="trunk"></div></div>
+        <div class="tree"><div class="leaves" style="background:#1B5E20;"></div><div class="trunk"></div></div>
+        <div class="tree"><div class="leaves"></div><div class="trunk"></div></div>
+    </div>
 </div>
 
-<div id="loader" class="loader">
-    <div class="spinner"></div>
-    <p style="margin-top: 15px; font-weight: 600; color: #2193b0;">Memproses...</p>
-</div>
+<div id="loader" class="loader"><div class="spinner"></div><p style="margin-top:20px; font-weight:700;">Memproses...</p></div>
 
 <div class="container">
-    <!-- HALAMAN LOGIN -->
+    <!-- LOGIN -->
     <div id="page-login" class="glass visible">
-        <div style="margin-bottom: 20px;">
-            <img src="Icon.png" alt="Logo" style="width: 65px; border-radius: 18px; box-shadow: 0 8px 15px rgba(0,0,0,0.1);">
-            <h2 style="margin: 10px 0 5px 0; font-weight: 800; letter-spacing: -1px; font-size: 1.5em;">DORKAS ABSENSI</h2>
-            <p style="font-size: 0.85em; opacity: 0.7;">Sistem Presensi Siswa Berbasis GPS</p>
-        </div>
-
-        <div style="text-align: left;">
-            <label>Username</label>
-            <input type="text" id="l-user" placeholder="Masukkan username">
-            <label>Password</label>
-            <input type="password" id="l-pass" placeholder="••••••••">
-        </div>
-
-        <div style="display: flex; align-items: center; margin-bottom: 20px; font-size: 0.8em; cursor: pointer;">
-            <input type="checkbox" id="remember" style="width: auto; margin: 0 10px 0 0;" checked>
-            <label for="remember" style="margin: 0; cursor: pointer;">Tetap masuk di perangkat ini</label>
-        </div>
-
+        <img src="Icon.png" alt="Logo" style="width: 80px; border-radius: 22px; margin-bottom: 25px; animation: float 3s infinite ease-in-out;">
+        <h2 style="margin: 0 0 30px 0; font-weight: 800;">DORKAS ABSENSI</h2>
+        <input type="text" id="l-user" placeholder="Username">
+        <input type="password" id="l-pass" placeholder="Password">
+        <label style="display:flex; align-items:center; gap:12px; font-size:0.95em; margin-bottom:25px; cursor:pointer;">
+            <input type="checkbox" id="l-remember" style="width:18px; height:18px;"> Ingat Saya
+        </label>
         <button onclick="doLogin()">MASUK KE SISTEM</button>
-        <div style="margin-top: 15px; font-size: 0.75em; opacity: 0.6;">
-            Lupa password? Hubungi Admin Sekolah.<br>
-            Belum punya akun? <span class="link" onclick="showPage('register-siswa')" style="font-size: 1.1em; font-weight: 600;">Daftar di sini.</span>
-        </div>
+        <p style="font-size: 0.9em; opacity: 0.8;">Belum punya akun? <span onclick="showPage('register-siswa')" style="color:#2193b0; cursor:pointer; font-weight:700;">Daftar di sini.</span></p>
     </div>
 
-    <!-- REGISTRASI SISWA -->
-    <div id="page-register-siswa" class="glass hidden">
-        <h3 style="margin-top: 0; font-size: 1.3em;">Pendaftaran Siswa Baru</h3>
-        <p style="font-size: 0.85em; opacity: 0.7; margin-bottom: 20px;">Silakan isi data diri untuk mendaftar akun siswa</p>
-        <input type="text" id="reg-nama" placeholder="Nama Lengkap Siswa">
-        <input type="text" id="reg-user" placeholder="Username Pilihan">
-        <input type="password" id="reg-pass" placeholder="Password Pilihan">
-        <input type="text" id="reg-wa" placeholder="No. WA Orang Tua (628...)">
-        <button onclick="doRegister('siswa')" class="success">DAFTAR SEKARANG</button>
-        <button onclick="showPage('login')" class="secondary">KEMBALI KE LOGIN</button>
-    </div>
-
-    <!-- DASHBOARD SISWA -->
+    <!-- SISWA DASHBOARD -->
     <div id="page-main-siswa" class="glass hidden">
-        <h4 id="greet-siswa" style="margin:0; color: #555; font-size: 0.8em;">SELAMAT PAGI</h4>
-        <h2 id="display-nama-siswa" style="margin: 5px 0 10px 0; font-size: 1.8em; color: #111;">Siswa</h2>
-        <div id="student-schedule-info" style="font-size: 0.8em; color: #2193b0; font-weight: 600; margin-bottom: 20px; background: rgba(33, 147, 176, 0.1); padding: 6px 12px; border-radius: 10px; display: inline-block;">Memuat Jadwal...</div>
-
-        <div id="clock-siswa" style="font-size: 3.5em; font-weight: 800; margin-bottom: 25px; color: #111;">00:00</div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
-            <button onclick="handleAbsen('Masuk')" class="success" style="padding: 25px 0; font-size: 1em;">ABSEN MASUK</button>
-            <button onclick="handleAbsen('Pulang')" style="padding: 25px 0; font-size: 1em;">ABSEN PULANG</button>
+        <h4 id="greet-siswa" style="margin:0;">Halo,</h4>
+        <h2 id="display-nama-siswa" style="margin:5px 0 10px 0; font-weight:800;">Siswa</h2>
+        <div id="quote-siswa" class="quote">"Semangat belajarnya hari ini!"</div>
+        <div id="student-schedule-info" style="font-size:0.85em; color:#2193b0; font-weight:700; margin-bottom:15px;">Memuat Jadwal...</div>
+        <div id="gps-status-indicator" class="gps-status">📍 Mengecek Lokasi...</div>
+        <div id="clock-siswa" class="clock">00:00</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <button id="btn-absen-in" onclick="handleAbsenClick('Masuk')" class="success" style="padding: 25px 0;" disabled>MASUK</button>
+            <button id="btn-absen-out" onclick="handleAbsenClick('Pulang')" style="padding: 25px 0;" disabled>PULANG</button>
         </div>
-        <button onclick="handleAbsen('Izin')" class="secondary">IZIN / SAKIT</button>
-        <button onclick="logout()" class="danger" style="margin-top: 20px; font-size: 0.75em;">KELUAR AKUN</button>
+        <button onclick="showPage('izin')" class="secondary">IZIN / SAKIT</button>
+        <button onclick="logout()" class="danger" style="margin-top: 15px; font-size: 0.85em;">KELUAR AKUN</button>
     </div>
 
-    <!-- DASHBOARD ADMIN -->
+    <!-- IZIN -->
+    <div id="page-izin" class="glass hidden">
+        <h3>Form Izin / Sakit</h3>
+        <select id="izin-status"><option value="Izin">Izin</option><option value="Sakit">Sakit</option></select>
+        <textarea id="izin-ket" placeholder="Alasan izin..." rows="5"></textarea>
+        <button onclick="submitIzin()" class="success">KIRIM IZIN</button>
+        <button onclick="showPage('main')" class="secondary">BATAL</button>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
     <div id="page-main-admin" class="glass hidden wide">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; text-align: left;">
-            <div>
-                <h4 id="greet-admin" style="margin:0; color: #555; font-size: 0.8em; text-transform: uppercase;">SELAMAT DATANG</h4>
-                <h2 id="display-nama-admin" style="margin: 5px 0 0 0; font-size: 1.8em;">Administrator</h2>
-            </div>
-            <div id="clock-admin" style="font-size: 1.8em; font-weight: 800; opacity: 0.8;">00:00</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+            <h2 id="display-nama-admin">Administrator</h2>
+            <div id="clock-admin" style="font-size: 1.5em; font-weight: 800;">00:00</div>
         </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 30px;">
-            <div onclick="showPage('admin-rekap')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
-                <div style="font-size: 1.5em; margin-bottom: 8px;">📊</div>
-                <div style="font-weight: 700; font-size: 0.85em;">REKAP ABSEN</div>
-            </div>
-            <div onclick="showPage('admin-siswa')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
-                <div style="font-size: 1.5em; margin-bottom: 8px;">👥</div>
-                <div style="font-weight: 700; font-size: 0.85em;">DATA SISWA</div>
-            </div>
-            <div onclick="showPage('admin-jadwal')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
-                <div style="font-size: 1.5em; margin-bottom: 8px;">⏰</div>
-                <div style="font-weight: 700; font-size: 0.85em;">SET JADWAL</div>
-            </div>
-            <div onclick="showPage('admin-gps')" style="background: white; padding: 20px; border-radius: 20px; cursor: pointer; transition: 0.3s; border: 1px solid rgba(0,0,0,0.05);">
-                <div style="font-size: 1.5em; margin-bottom: 8px;">📍</div>
-                <div style="font-weight: 700; font-size: 0.85em;">TITIK GPS</div>
-            </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px;">
+            <button onclick="showPage('admin-rekap')">📊 REKAP ABSEN</button>
+            <button onclick="showPage('admin-siswa')">👥 DATA SISWA</button>
+            <button onclick="showPage('admin-jadwal')">⏰ SET JADWAL</button>
+            <button onclick="showPage('admin-gps')">📍 TITIK GPS</button>
         </div>
-        <button onclick="logout()" class="danger" style="width: auto; padding: 10px 30px; font-size: 0.75em;">KELUAR SISTEM</button>
+        <button onclick="logout()" class="danger" style="margin-top:20px;">KELUAR ADMIN</button>
     </div>
 
-    <!-- ADMIN: REKAP -->
+    <!-- ADMIN REKAP -->
     <div id="page-admin-rekap" class="glass wide hidden">
-        <h3 style="margin-top: 0;">Rekapitulasi Absensi</h3>
-        <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;">
-            <input type="date" id="filter-tgl" style="width: 180px; margin: 0;">
-            <button onclick="loadRekap()" style="width: 140px; margin: 0;">TAMPILKAN</button>
-            <button onclick="exportToExcel()" class="success" style="width: 160px; margin: 0;">CETAK EXCEL</button>
-        </div>
-        <div class="table-container">
-            <table id="rekap-table">
-                <thead>
-                    <tr>
-                        <th>Tgl</th>
-                        <th>Nama</th>
-                        <th>Masuk</th>
-                        <th>Pulang</th>
-                        <th>Status</th>
-                        <th>Jarak</th>
-                    </tr>
-                </thead>
-                <tbody id="rekap-body">
-                    <tr><td colspan="6" style="text-align: center; padding: 25px; opacity: 0.5;">Silakan pilih tanggal untuk memuat data...</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <button onclick="showPage('main')" class="secondary" style="margin-top: 20px; width: 160px;">KEMBALI</button>
+        <h3>Rekapitulasi Absensi</h3>
+        <div style="display:flex; gap:10px; margin-bottom:15px;"><input type="date" id="filter-tgl"><button onclick="loadRekap()" style="width:100px;">CARI</button></div>
+        <div class="table-container"><table><thead><tr><th>Tgl</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Ket</th></tr></thead><tbody id="rekap-body"></tbody></table></div>
+        <button onclick="showPage('main')" class="secondary" style="margin-top:15px;">KEMBALI</button>
     </div>
 
-    <!-- ADMIN: DAFTAR SISWA -->
+    <!-- ADMIN SISWA -->
     <div id="page-admin-siswa" class="glass hidden">
-        <h3 style="margin-top: 0; font-size: 1.3em;">Registrasi Siswa Baru</h3>
-        <p style="font-size: 0.85em; opacity: 0.7; margin-bottom: 20px;">Admin mendaftarkan akun siswa baru</p>
-        <input type="text" id="adm-r-nama" placeholder="Nama Lengkap Siswa">
-        <input type="text" id="adm-r-user" placeholder="Username Siswa">
-        <input type="password" id="adm-r-pass" placeholder="Password Siswa">
-        <input type="text" id="adm-r-wa" placeholder="No. WA Orang Tua (628...)">
-        <button onclick="doRegister('admin')" class="success">DAFTARKAN SISWA</button>
+        <h3>Daftarkan Siswa</h3>
+        <input type="text" id="adm-r-nama" placeholder="Nama Lengkap">
+        <input type="text" id="adm-r-user" placeholder="Username">
+        <input type="password" id="adm-r-pass" placeholder="Password">
+        <input type="tel" id="adm-r-wa" placeholder="WA Orang Tua">
+        <button onclick="doRegister('admin')" class="success">DAFTARKAN</button>
         <button onclick="showPage('main')" class="secondary">KEMBALI</button>
     </div>
 
-    <!-- ADMIN: ATUR JADWAL -->
-    <div id="page-admin-jadwal" class="glass hidden" style="max-width: 500px;">
-        <h3 style="margin-top: 0; font-size: 1.3em;">Jadwal Operasional Sekolah</h3>
-        <p style="font-size: 0.8em; opacity: 0.7; margin-bottom: 10px;">Tentukan jam masuk & pulang setiap harinya.</p>
-        <button onclick="copyMondayTimes()" class="link" style="margin-bottom: 12px; font-size: 0.75em;">+ SAMAKAN SEMUA HARI DENGAN SENIN</button>
-        <div style="max-height: 320px; overflow-y: auto; padding-right: 8px; margin-bottom: 12px;">
-            <div class="day-config">
-                <h4>SENIN</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-senin" value="07:00"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-senin" value="13:00"></div>
-                </div>
-            </div>
-            <div class="day-config">
-                <h4>SELASA</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-selasa" value="07:00"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-selasa" value="13:00"></div>
-                </div>
-            </div>
-            <div class="day-config">
-                <h4>RABU</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-rabu" value="07:00"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-rabu" value="13:00"></div>
-                </div>
-            </div>
-            <div class="day-config">
-                <h4>KAMIS</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-kamis" value="07:00"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-kamis" value="13:00"></div>
-                </div>
-            </div>
-            <div class="day-config">
-                <h4>JUMAT</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-jumat" value="07:00"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-jumat" value="11:30"></div>
-                </div>
-            </div>
-            <div class="day-config">
-                <h4>SABTU</h4>
-                <div class="time-row">
-                    <div><label>Jam Masuk</label><input type="time" id="in-sabtu" value="07:30"></div>
-                    <div><label>Jam Pulang</label><input type="time" id="out-sabtu" value="12:00"></div>
-                </div>
-            </div>
+    <!-- ADMIN JADWAL -->
+    <div id="page-admin-jadwal" class="glass hidden">
+        <h3>Set Jadwal Sekolah</h3>
+        <div style="max-height:300px; overflow-y:auto; text-align:left; padding-right:5px;">
+            <div style="margin-bottom:10px;"><h4>SENIN - KAMIS</h4><div style="display:flex; gap:10px;"><input type="time" id="in-senin" value="07:00"><input type="time" id="out-senin" value="13:00"></div></div>
+            <div style="margin-bottom:10px;"><h4>JUMAT</h4><div style="display:flex; gap:10px;"><input type="time" id="in-jumat" value="07:00"><input type="time" id="out-jumat" value="11:30"></div></div>
         </div>
-        <label>Pesan Notifikasi Pengingat</label>
-        <input type="text" id="set-notif-msg" placeholder="Jangan lupa absen ya hari ini!">
         <button onclick="saveSettings('jadwal')" class="success">SIMPAN JADWAL</button>
         <button onclick="showPage('main')" class="secondary">KEMBALI</button>
     </div>
 
-    <!-- ADMIN: ATUR GPS -->
+    <!-- ADMIN GPS -->
     <div id="page-admin-gps" class="glass hidden">
-        <h3 style="margin-top: 0; font-size: 1.3em;">Titik Lokasi GPS Sekolah</h3>
-        <p style="font-size: 0.8em; opacity: 0.7; margin-bottom: 15px;">Koordinat pusat untuk validasi jarak absen siswa.</p>
-        <div style="text-align: left;">
-            <label>Latitude (Lintang)</label>
-            <input type="text" id="set-lat" placeholder="-7.123456">
-            <label>Longitude (Bujur)</label>
-            <input type="text" id="set-lng" placeholder="112.123456">
-            <label>Radius Toleransi (Meter)</label>
-            <input type="number" id="set-radius" value="50">
-        </div>
+        <h3>Lokasi Sekolah</h3>
+        <input type="text" id="set-lat" placeholder="Latitude">
+        <input type="text" id="set-lng" placeholder="Longitude">
+        <input type="number" id="set-radius" value="50" placeholder="Radius (meter)">
         <button onclick="detectGPS()" class="secondary">AMBIL LOKASI SAYA</button>
-        <button onclick="saveSettings('gps')" class="success" style="margin-top: 8px;">SIMPAN TITIK GPS</button>
+        <button onclick="saveSettings('gps')" class="success">SIMPAN GPS</button>
         <button onclick="showPage('main')" class="secondary">KEMBALI</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="page-register-siswa" class="glass hidden">
+        <h3>Pendaftaran Siswa</h3>
+        <input type="text" id="reg-nama" placeholder="Nama Lengkap">
+        <input type="text" id="reg-user" placeholder="Username">
+        <input type="password" id="reg-pass" placeholder="Password">
+        <input type="tel" id="reg-wa" placeholder="WA Orang Tua">
+        <button onclick="doRegister('siswa')" class="success">DAFTAR SEKARANG</button>
+        <button onclick="showPage('login')" class="secondary">KEMBALI</button>
     </div>
 </div>
 
+<!-- CAMERA MODAL -->
+<div id="camera-modal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:black; z-index:2000; display:none; flex-direction:column; align-items:center; justify-content:center;">
+    <h3 style="color:white; margin-bottom:15px;">Selfie Absensi</h3>
+    <div style="position:relative; width:90%; max-width:400px; aspect-ratio:3/4; overflow:hidden; border:3px solid white; border-radius:30px;">
+        <video id="camera-stream" autoplay playsinline style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:75%; height:65%; border:4px dashed rgba(255,255,255,0.7); border-radius:40px; box-shadow:0 0 0 2000px rgba(0,0,0,0.7); pointer-events:none;"></div>
+        <div id="face-status-text" style="position:absolute; bottom:30px; width:100%; text-align:center; color:white; font-weight:800; text-shadow:0 2px 8px black;">MENCARI WAJAH...</div>
+    </div>
+    <div style="margin-top:25px; width:100%; max-width:400px; display:flex; gap:15px; padding:0 20px; box-sizing:border-box;">
+        <button id="btn-take-photo" onclick="takePhoto()" class="success" style="flex:2;" disabled>AMBIL FOTO</button>
+        <button onclick="closeCamera()" class="danger" style="flex:1;">BATAL</button>
+    </div>
+    <canvas id="canvas-capture" style="display:none;"></canvas>
+</div>
+
 <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbybiecTWdlAn0XtByYacWe9q5JIXOMN7lwzoZAs08McJFbdzJhgrtYdEr5sqkSLRmOQ/exec";
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyNOxLzOjNWasWlLDrHWk0EiQ00PstcM7e-5U9_ziCUOAhTD-XZMRt7P_DTCN9ptbWz/exec";
+    const QUOTES = ["Pendidikan adalah tiket ke masa depan.", "Disiplin kunci kesuksesan.", "Hargai waktu Anda.", "Belajar adalah investasi terbaik."];
 
-    function safeParse(key) {
-        try {
-            const data = localStorage.getItem(key);
-            if (!data) return null;
-            if (data.trim().startsWith('{') || data.trim().startsWith('[')) {
-                return JSON.parse(data);
-            }
-            localStorage.removeItem(key);
-            return null;
-        } catch (e) {
-            console.error("Gagal memproses data " + key + ":", e);
-            localStorage.removeItem(key);
-            return null;
-        }
+    let user = JSON.parse(localStorage.getItem('dorkas_user') || 'null');
+    let userLocation = null, cameraStream = null, trackerTask = null, faceIsValid = false, currentTipe = "";
+
+    window.onload = () => {
+        const savedU = localStorage.getItem('dorkas_saved_u'), savedP = localStorage.getItem('dorkas_saved_p');
+        if (savedU && savedP) { document.getElementById('l-user').value = savedU; document.getElementById('l-pass').value = savedP; document.getElementById('l-remember').checked = true; }
+        if (user) showPage('main');
+        updateEnv(); setInterval(updateClock, 1000); setInterval(updateEnv, 60000);
+    };
+
+    function updateClock() {
+        const t = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+        ['clock-siswa', 'clock-admin'].forEach(id => { const el = document.getElementById(id); if(el) el.innerText = t; });
     }
 
-    let user = safeParse('dorkas_user');
-
-    function initLife() {
-        const starsLayer = document.getElementById('stars-layer');
-        if (starsLayer) {
-            starsLayer.innerHTML = '';
-            for (let i = 0; i < 100; i++) {
-                const s = document.createElement('div'); s.className = 'star';
-                s.style.left = Math.random()*100+'%'; s.style.top = Math.random()*80+'%';
-                s.style.setProperty('--d', (Math.random()*3+2)+'s');
-                starsLayer.appendChild(s);
-            }
-        }
+    function updateEnv() {
+        const h = new Date().getHours(), sky = document.getElementById('sky');
+        if (h >= 5 && h < 11) sky.className = 'pagi';
+        else if (h >= 11 && h < 15) sky.className = 'siang';
+        else if (h >= 15 && h < 19) sky.className = 'senja';
+        else sky.className = 'malam';
     }
 
-    window.addEventListener('load', () => {
-        initLife();
-        if (user) {
-            showPage('main');
-            syncSettings();
-        }
-        updateEnv();
-    });
-
-    async function syncSettings() {
-        const data = await callGAS({ action: 'getSettings' });
-        if (data && !data.status) {
-            if (data.gps) localStorage.setItem('dorkas_settings_gps', JSON.stringify(data.gps));
-            if (data.jadwal) localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(data.jadwal));
-            updateStudentScheduleDisplay();
-        }
+    function getGreeting() {
+        const h = new Date().getHours();
+        if (h >= 5 && h < 11) return "Selamat Pagi";
+        if (h >= 11 && h < 15) return "Selamat Siang";
+        if (h >= 15 && h < 19) return "Selamat Sore";
+        return "Selamat Malam";
     }
 
     function showPage(p) {
         document.querySelectorAll('.glass').forEach(el => { el.classList.remove('visible'); el.classList.add('hidden'); });
-        let targetId = p === 'login' ? 'page-login' : (p === 'main' ? (user && user.role === 'Admin' ? 'page-main-admin' : 'page-main-siswa') : 'page-' + p);
+        let targetId = p === 'login' ? 'page-login' : (p === 'main' ? (user?.role === 'Admin' ? 'page-main-admin' : 'page-main-siswa') : 'page-' + p);
         const el = document.getElementById(targetId);
         if(el) { el.classList.remove('hidden'); el.classList.add('visible'); }
 
         if (p === 'main' && user) {
-            const dn = targetId === 'page-main-admin' ? 'display-nama-admin' : 'display-nama-siswa';
-            document.getElementById(dn).innerText = user.nama;
-            if (user.role !== 'Admin') updateStudentScheduleDisplay();
-            updateEnv();
+            if (user.role === 'Admin') {
+                document.getElementById('display-nama-admin').innerText = user.nama;
+            } else {
+                document.getElementById('greet-siswa').innerText = getGreeting() + ",";
+                document.getElementById('display-nama-siswa').innerText = user.nama;
+                document.getElementById('quote-siswa').innerText = `"${QUOTES[Math.floor(Math.random()*QUOTES.length)]}"`;
+                checkUserGPS();
+                syncSettings();
+            }
         }
-        if (p === 'admin-jadwal' || p === 'admin-gps') loadSettings(p.split('-')[1]);
     }
 
-    async function callGAS(body) {
-        if (!GAS_URL || GAS_URL.includes("GANTI_DENGAN")) {
-            alert("URL Google Apps Script belum diatur!");
-            return null;
-        }
-        try {
-            const response = await fetch(GAS_URL, {
-                method: 'POST',
-                mode: 'cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(body)
-            });
-            const text = await response.text();
-            try {
-                return JSON.parse(text);
-            } catch (e) {
-                console.error("Bukan JSON:", text);
-                return { status: 'error', message: text };
+    function checkUserGPS() {
+        const indicator = document.getElementById('gps-status-indicator');
+        const btnIn = document.getElementById('btn-absen-in'), btnOut = document.getElementById('btn-absen-out');
+        const gps = JSON.parse(localStorage.getItem('dorkas_settings_gps') || '{}');
+        indicator.innerText = "📍 Mengecek Lokasi...";
+        navigator.geolocation.getCurrentPosition((pos) => {
+            userLocation = pos.coords;
+            if (!gps.lat) { indicator.innerText = "✅ Lokasi Aktif (Admin belum set GPS)"; return; }
+            const dist = calculateDistance(pos.coords.latitude, pos.coords.longitude, parseFloat(gps.lat), parseFloat(gps.lng));
+            if (dist <= (gps.radius || 50)) {
+                indicator.innerText = `✅ Di Area Sekolah (${Math.round(dist)}m)`;
+                indicator.className = "gps-status gps-in";
+                btnIn.disabled = false; btnOut.disabled = false;
+            } else {
+                indicator.innerText = `❌ Luar Area Sekolah (${Math.round(dist)}m)`;
+                indicator.className = "gps-status gps-out";
+                btnIn.disabled = true; btnOut.disabled = true;
             }
-        } catch (e) {
-            console.error("Koneksi gagal:", e);
-            return { status: 'error', message: "Gagal terhubung ke server." };
-        }
+        }, () => { indicator.innerText = "❌ GPS Tidak Aktif"; indicator.className = "gps-status gps-out"; }, { enableHighAccuracy: true });
     }
 
     async function doLogin() {
-        const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value;
-        if (!u || !p) return alert("Harap isi username dan password.");
-        if (u.toLowerCase() === 'admin' && p === 'admin321') {
-            user = { username: 'admin', nama: 'Administrator', role: 'Admin' };
-            loginSuccess();
-            syncSettings();
-            return;
-        }
+        const u = document.getElementById('l-user').value, p = document.getElementById('l-pass').value, rem = document.getElementById('l-remember').checked;
+        if (!u || !p) return alert("Isi Data!");
+        if (u === 'admin' && p === 'admin321') { user = {nama:'Admin', role:'Admin', username:'admin'}; loginSuccess(rem, u, p); return; }
         setLoader(true);
-        const data = await callGAS({ action: 'login', username: u, password: p });
-        setLoader(false);
-        if (data && data.status === 'success') {
-            user = data;
-            user.username = u;
-            loginSuccess();
-            syncSettings();
-        } else {
-            alert("Gagal masuk: " + (data ? data.message : "Cek koneksi"));
-        }
-    }
-
-    async function doRegister(type) {
-        const prefix = type === 'admin' ? 'adm-r-' : 'reg-';
-        const nama = document.getElementById(prefix + 'nama').value,
-              u = document.getElementById(prefix + 'user').value,
-              p = document.getElementById(prefix + 'pass').value,
-              wa = document.getElementById(prefix + 'wa').value;
-        if (!nama || !u || !p) return alert("Isi semua data!");
-        setLoader(true);
-        const data = await callGAS({ action: 'register', nama, username: u, password: p, wa });
-        setLoader(false);
-        if (data && data.status === 'success') {
-            alert("Pendaftaran Berhasil!");
-            if (type === 'siswa') showPage('login');
-            document.querySelectorAll(`#page-${type === 'admin' ? 'admin-siswa' : 'register-siswa'} input`).forEach(i => i.value = '');
-        } else {
-            alert("Gagal Daftar: " + (data ? data.message : "Error server"));
-        }
-    }
-
-    function loginSuccess() { if(document.getElementById('remember').checked) localStorage.setItem('dorkas_user', JSON.stringify(user)); showPage('main'); }
-    function logout() { localStorage.removeItem('dorkas_user'); location.reload(); }
-
-    async function handleAbsen(tipe) {
-        if (!navigator.geolocation) return alert("Browser tidak mendukung GPS.");
-        const settings = safeParse('dorkas_settings_gps');
-        if (!settings || !settings.lat) return alert("Admin belum mengatur titik lokasi sekolah.");
-
-        setLoader(true);
-        navigator.geolocation.getCurrentPosition(async (pos) => {
-            const jarak = calculateDistance(pos.coords.latitude, pos.coords.longitude, parseFloat(settings.lat), parseFloat(settings.lng));
-            if (tipe !== 'Izin' && jarak > parseFloat(settings.radius)) {
-                setLoader(false);
-                return alert(`Terlalu jauh! Jarak: ${Math.round(jarak)}m.`);
-            }
-            const data = await callGAS({ action: 'absen', nama: user.nama, username: user.username, tipe: tipe, jarak: Math.round(jarak) });
+        try {
+            const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'login', username:u, password:p}) }).then(r=>r.json());
             setLoader(false);
-            if (data && data.status === 'success') alert("Absensi berhasil dicatat!");
-            else alert("Gagal absen: " + (data ? data.message : "Error"));
-        }, (err) => { setLoader(false); alert("Gagal ambil lokasi. Aktifkan GPS Anda."); });
+            if (res.status === 'success') { user = res; user.username = u; loginSuccess(rem, u, p); }
+            else alert("Login Gagal!");
+        } catch(e) { setLoader(false); alert("Kesalahan Jaringan."); }
     }
 
+    function loginSuccess(rem, u, p) {
+        localStorage.setItem('dorkas_user', JSON.stringify(user));
+        if (rem) { localStorage.setItem('dorkas_saved_u', u); localStorage.setItem('dorkas_saved_p', p); }
+        else { localStorage.removeItem('dorkas_saved_u'); localStorage.removeItem('dorkas_saved_p'); }
+        showPage('main');
+    }
+
+    async function handleAbsenClick(tipe) {
+        currentTipe = tipe; document.getElementById('camera-modal').style.display = 'flex';
+        try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            document.getElementById('camera-stream').srcObject = cameraStream;
+            const tracker = new tracking.ObjectTracker('face');
+            trackerTask = tracking.track('#camera-stream', tracker);
+            tracker.on('track', (e) => {
+                const status = document.getElementById('face-status-text'), btn = document.getElementById('btn-take-photo');
+                if (e.data.length > 0) { faceIsValid = true; status.innerText = "SIAP FOTO!"; status.style.color = "#2ecc71"; btn.disabled = false; }
+                else { faceIsValid = false; status.innerText = "MENCARI WAJAH..."; status.style.color = "white"; btn.disabled = true; }
+            });
+        } catch(err) { alert("Akses kamera ditolak!"); closeCamera(); }
+    }
+
+    async function takePhoto() {
+        const video = document.getElementById('camera-stream'), canvas = document.getElementById('canvas-capture');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d'); ctx.translate(canvas.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0);
+        const foto = canvas.toDataURL('image/jpeg', 0.6); closeCamera();
+        setLoader(true);
+        const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'absen', username:user.username, nama:user.nama, tipe:currentTipe, lat:userLocation.latitude, lng:userLocation.longitude, foto:foto}) }).then(r=>r.json());
+        setLoader(false); alert(res.status === 'success' ? "Berhasil!" : "Gagal!");
+    }
+
+    async function syncSettings() {
+        const d = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'getSettings'}) }).then(r=>r.json());
+        if (d.gps) localStorage.setItem('dorkas_settings_gps', JSON.stringify(d.gps));
+        if (d.jadwal) localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(d.jadwal));
+    }
+
+    async function saveSettings(t) {
+        let data = {};
+        if (t==='gps') data = {lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value};
+        setLoader(true);
+        await fetch(GAS_URL, { method:'POST', body: JSON.stringify({action:'saveSettings', type:t, settings:data}) });
+        setLoader(false); alert("Tersimpan.");
+    }
+
+    function closeCamera() { if(trackerTask) trackerTask.stop(); if(cameraStream) cameraStream.getTracks().forEach(t=>t.stop()); document.getElementById('camera-modal').style.display = 'none'; }
+    function setLoader(v) { document.getElementById('loader').style.display = v ? 'flex' : 'none'; }
+    function logout() { localStorage.removeItem('dorkas_user'); location.reload(); }
     function calculateDistance(lat1, lon1, lat2, lon2) {
         const R = 6371000;
-        const dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     }
-
-    async function loadRekap() {
-        const tgl = document.getElementById('filter-tgl').value;
-        if(!tgl) return alert("Pilih tanggal terlebih dahulu!");
-        setLoader(true);
-        const data = await callGAS({ action: 'rekap', tgl: tgl });
-        setLoader(false);
-        const body = document.getElementById('rekap-body');
-        body.innerHTML = "";
-        if (data && Array.isArray(data)) {
-            if(data.length === 0) body.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>';
-            data.forEach(d => { body.innerHTML += `<tr><td>${d.tgl}</td><td>${d.nama}</td><td>${d.masuk}</td><td>${d.pulang}</td><td>${d.status}</td><td>${d.jarak || '-'}</td></tr>`; });
-        } else {
-            alert("Gagal memuat data.");
-        }
-    }
-
-    function exportToExcel() {
-        const table = document.getElementById("rekap-table");
-        let html = table.outerHTML;
-        let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
-        let link = document.createElement("a");
-        link.download = "Rekap_Absensi_" + (document.getElementById('filter-tgl').value || 'Data') + ".xls";
-        link.href = url;
-        link.click();
-    }
-
-    function detectGPS() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(pos => {
-                document.getElementById('set-lat').value = pos.coords.latitude;
-                document.getElementById('set-lng').value = pos.coords.longitude;
-            }, err => alert("Gagal mengambil GPS."));
-        }
-    }
-
-    function copyMondayTimes() {
-        const days = ['selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-        const inTime = document.getElementById('in-senin').value, outTime = document.getElementById('out-senin').value;
-        days.forEach(d => { document.getElementById('in-' + d).value = inTime; document.getElementById('out-' + d).value = outTime; });
-        alert("Jam Senin berhasil disalin.");
-    }
-
-    function loadSettings(type) {
-        const saved = safeParse('dorkas_settings_' + type);
-        if (!saved) return;
-        if (type === 'jadwal') {
-            const days = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-            days.forEach(d => { if(saved[d]) { document.getElementById('in-' + d).value = saved[d].in; document.getElementById('out-' + d).value = saved[d].out; } });
-            document.getElementById('set-notif-msg').value = saved.message || "";
-        } else if (type === 'gps') {
-            document.getElementById('set-lat').value = saved.lat || "";
-            document.getElementById('set-lng').value = saved.lng || "";
-            document.getElementById('set-radius').value = saved.radius || 50;
-        }
-    }
-
-    async function saveSettings(type) {
-        setLoader(true);
-        let settingsData = {};
-        if (type === 'jadwal') {
-            const schedules = {};
-            ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'].forEach(d => { schedules[d] = { in: document.getElementById('in-' + d).value, out: document.getElementById('out-' + d).value }; });
-            settingsData = {...schedules, message: document.getElementById('set-notif-msg').value};
-            localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(settingsData));
-        } else if (type === 'gps') {
-            settingsData = { lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value };
-            localStorage.setItem('dorkas_settings_gps', JSON.stringify(settingsData));
-        }
-
-        const data = await callGAS({ action: 'saveSettings', type: type, settings: settingsData });
-        setLoader(false);
-        if (data && data.status === 'success') {
-            alert("Pengaturan berhasil disimpan ke Cloud!");
-        } else {
-            alert("Tersimpan lokal, tapi gagal ke Cloud: " + (data ? data.message : "Cek koneksi"));
-        }
-    }
-
-    function updateStudentScheduleDisplay() {
-        const days = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-        const dayIdx = new Date().getDay(), dayName = days[dayIdx];
-        const schedule = safeParse('dorkas_settings_jadwal'), infoEl = document.getElementById('student-schedule-info');
-        if (dayName === 'minggu') { infoEl.innerText = "Hari Minggu: Libur Sekolah"; return; }
-        if (schedule && schedule[dayName]) { infoEl.innerText = `Jadwal Hari ${dayName.toUpperCase()}: ${schedule[dayName].in} - ${schedule[dayName].out}`; }
-        else { infoEl.innerText = "Jadwal Belum Diatur Admin"; }
-    }
-
-    function updateEnv() {
-        const h = new Date().getHours(), sky = document.getElementById('sky'), sun = document.getElementById('sun'), moon = document.getElementById('moon');
-        let mode = 'siang', text = 'Siang';
-        sun.style.display = moon.style.display = 'none';
-        if (h >= 5 && h < 11) { mode='pagi'; text='Pagi'; sun.style.display='block'; }
-        else if (h >= 11 && h < 15) { mode='siang'; text='Siang'; sun.style.display='block'; }
-        else if (h >= 15 && h < 18) { mode='sore'; text='Sore'; sun.style.display='block'; }
-        else { mode='malam'; text='Malam'; moon.style.display='block'; }
-        sky.className = mode;
-        const gs = document.getElementById('greet-siswa'), ga = document.getElementById('greet-admin');
-        if(gs) gs.innerText = `SELAMAT ${text}`; if(ga) ga.innerText = `SELAMAT ${text}`;
-    }
-
-    function setLoader(v) { document.getElementById('loader').style.display = v ? 'flex' : 'none'; }
-
-    setInterval(() => {
-        const now = new Date(), t = now.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
-        if (document.getElementById('clock-siswa')) document.getElementById('clock-siswa').innerText = t;
-        if (document.getElementById('clock-admin')) document.getElementById('clock-admin').innerText = t;
-    }, 1000);
+    function detectGPS() { navigator.geolocation.getCurrentPosition(p => { document.getElementById('set-lat').value = p.coords.latitude; document.getElementById('set-lng').value = p.coords.longitude; }); }
 </script>
 <div class="copyright">SMP KRISTEN DORKAS &bull; DANIEL WIDIATMOKO</div>
 </body>
