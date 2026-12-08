@@ -169,34 +169,25 @@
         <select id="izin-status"><option value="Izin">Izin</option><option value="Sakit">Sakit</option></select>
         <textarea id="izin-ket" placeholder="Alasan izin..." rows="5"></textarea>
         <button onclick="submitIzin()" class="success">KIRIM IZIN</button>
-        <button onclick="showPage('main')" class="secondary">BATAL</button>
+        <button onclick="showPage('main')" class="secondary">KEMBALI</button>
     </div>
 
     <!-- ADMIN DASHBOARD -->
-    <div id="page-main-admin" class="glass hidden wide">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-            <h2 id="display-nama-admin">Administrator</h2>
-            <div id="clock-admin" style="font-size: 1.5em; font-weight: 800;">00:00</div>
+    <div id="page-main-admin" class="glass wide hidden">
+        <h3>Panel Administrasi</h3>
+        <p>Selamat Datang, <b id="display-nama-admin">Admin</b></p>
+        <div id="clock-admin" class="clock">00:00</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+            <button onclick="showPage('admin-register')">Daftar Siswa</button>
+            <button onclick="showPage('admin-jadwal')">Set Jadwal</button>
+            <button onclick="showPage('admin-gps')">Set Lokasi</button>
+            <button onclick="loadRekap()" class="success">Lihat Rekap</button>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px;">
-            <button onclick="showPage('admin-rekap')">📊 REKAP ABSEN</button>
-            <button onclick="showPage('admin-siswa')">👥 DATA SISWA</button>
-            <button onclick="showPage('admin-jadwal')">⏰ SET JADWAL</button>
-            <button onclick="showPage('admin-gps')">📍 TITIK GPS</button>
-        </div>
-        <button onclick="logout()" class="danger" style="margin-top:20px;">KELUAR ADMIN</button>
+        <button onclick="logout()" class="danger" style="margin-top:20px;">LOGOUT ADMIN</button>
     </div>
 
-    <!-- ADMIN REKAP -->
-    <div id="page-admin-rekap" class="glass wide hidden">
-        <h3>Rekapitulasi Absensi</h3>
-        <div style="display:flex; gap:10px; margin-bottom:15px;"><input type="date" id="filter-tgl"><button onclick="loadRekap()" style="width:100px;">CARI</button></div>
-        <div class="table-container"><table><thead><tr><th>Tgl</th><th>Nama</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Ket</th></tr></thead><tbody id="rekap-body"></tbody></table></div>
-        <button onclick="showPage('main')" class="secondary" style="margin-top:15px;">KEMBALI</button>
-    </div>
-
-    <!-- ADMIN SISWA -->
-    <div id="page-admin-siswa" class="glass hidden">
+    <!-- ADMIN REGISTER -->
+    <div id="page-admin-register" class="glass hidden">
         <h3>Daftarkan Siswa</h3>
         <input type="text" id="adm-r-nama" placeholder="Nama Lengkap">
         <input type="text" id="adm-r-user" placeholder="Username">
@@ -330,16 +321,35 @@
         }, () => { indicator.innerText = "❌ GPS Tidak Aktif"; indicator.className = "gps-status gps-out"; }, { enableHighAccuracy: true });
     }
 
+    // --- API BRIDGE ---
+    async function apiCall(data) {
+        return new Promise((resolve, reject) => {
+            if (window.Android && window.Android.postData) {
+                const callbackName = 'callback_' + Math.floor(Math.random() * 1000000);
+                window[callbackName] = (res) => {
+                    delete window[callbackName];
+                    resolve(res);
+                };
+                window.Android.postData(GAS_URL, JSON.stringify(data), callbackName);
+            } else {
+                fetch(GAS_URL, { method: 'POST', body: JSON.stringify(data) })
+                    .then(r => r.json())
+                    .then(resolve)
+                    .catch(reject);
+            }
+        });
+    }
+
     async function doLogin() {
-        const u = document.getElementById('l-user').value, p = document.getElementById('l-pass').value, rem = document.getElementById('l-remember').checked;
+        const u = document.getElementById('l-user').value.trim(), p = document.getElementById('l-pass').value.trim(), rem = document.getElementById('l-remember').checked;
         if (!u || !p) return alert("Isi Data!");
         if (u === 'admin' && p === 'admin321') { user = {nama:'Admin', role:'Admin', username:'admin'}; loginSuccess(rem, u, p); return; }
         setLoader(true);
         try {
-            const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'login', username:u, password:p}) }).then(r=>r.json());
+            const res = await apiCall({action:'login', username:u, password:p});
             setLoader(false);
             if (res.status === 'success') { user = res; user.username = u; loginSuccess(rem, u, p); }
-            else alert("Login Gagal!");
+            else alert("Login Gagal: " + (res.message || "Username atau Password salah"));
         } catch(e) { setLoader(false); alert("Kesalahan Jaringan."); }
     }
 
@@ -348,6 +358,22 @@
         if (rem) { localStorage.setItem('dorkas_saved_u', u); localStorage.setItem('dorkas_saved_p', p); }
         else { localStorage.removeItem('dorkas_saved_u'); localStorage.removeItem('dorkas_saved_p'); }
         showPage('main');
+    }
+
+    async function doRegister(role) {
+        const prefix = role === 'admin' ? 'adm-r-' : 'reg-';
+        const nama = document.getElementById(prefix + 'nama').value.trim();
+        const userValue = document.getElementById(prefix + 'user').value.trim();
+        const pass = document.getElementById(prefix + 'pass').value.trim();
+        const wa = document.getElementById(prefix + 'wa').value.trim();
+        if (!nama || !userValue || !pass || !wa) return alert("Lengkapi data!");
+        setLoader(true);
+        try {
+            const res = await apiCall({ action: 'register', nama: nama, username: userValue, password: pass, wa: wa, role: 'Siswa' });
+            setLoader(false);
+            if (res.status === 'success') { alert("Pendaftaran Berhasil!"); showPage(role === 'admin' ? 'main' : 'login'); }
+            else alert("Pendaftaran Gagal: " + res.message);
+        } catch (e) { setLoader(false); alert("Kesalahan Jaringan."); }
     }
 
     async function handleAbsenClick(tipe) {
@@ -371,22 +397,87 @@
         const ctx = canvas.getContext('2d'); ctx.translate(canvas.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0);
         const foto = canvas.toDataURL('image/jpeg', 0.6); closeCamera();
         setLoader(true);
-        const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'absen', username:user.username, nama:user.nama, tipe:currentTipe, lat:userLocation.latitude, lng:userLocation.longitude, foto:foto}) }).then(r=>r.json());
-        setLoader(false); alert(res.status === 'success' ? "Berhasil!" : "Gagal!");
+        try {
+            const res = await apiCall({action:'absen', username:user.username, nama:user.nama, tipe:currentTipe, lat:userLocation.latitude, lng:userLocation.longitude, foto:foto});
+            setLoader(false);
+            if(res.status === 'success') {
+                if(window.Android) window.Android.setAbsenDone();
+                alert("Berhasil!");
+            } else alert("Gagal!");
+        } catch(e) { setLoader(false); alert("Kesalahan Jaringan."); }
+    }
+
+    async function submitIzin() {
+        const status = document.getElementById('izin-status').value, ket = document.getElementById('izin-ket').value;
+        if(!ket) return alert("Isi keterangan!");
+        setLoader(true);
+        try {
+            const res = await apiCall({action:'absen', username:user.username, nama:user.nama, tipe:status, ket:ket});
+            setLoader(false);
+            if(res.status === 'success') { alert("Izin terkirim!"); showPage('main'); }
+            else alert("Gagal mengirim izin.");
+        } catch(e) { setLoader(false); alert("Kesalahan Jaringan."); }
     }
 
     async function syncSettings() {
-        const d = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({action:'getSettings'}) }).then(r=>r.json());
-        if (d.gps) localStorage.setItem('dorkas_settings_gps', JSON.stringify(d.gps));
-        if (d.jadwal) localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(d.jadwal));
+        try {
+            const d = await apiCall({action:'getSettings'});
+            if (d.gps) {
+                localStorage.setItem('dorkas_settings_gps', JSON.stringify(d.gps));
+                document.getElementById('set-lat').value = d.gps.lat;
+                document.getElementById('set-lng').value = d.gps.lng;
+                document.getElementById('set-radius').value = d.gps.radius;
+            }
+            if (d.jadwal) {
+                localStorage.setItem('dorkas_settings_jadwal', JSON.stringify(d.jadwal));
+                document.getElementById('in-senin').value = d.jadwal.in_senin || "07:00";
+                document.getElementById('out-senin').value = d.jadwal.out_senin || "13:00";
+                document.getElementById('in-jumat').value = d.jadwal.in_jumat || "07:00";
+                document.getElementById('out-jumat').value = d.jadwal.out_jumat || "11:30";
+                updateAppAlarms(d.jadwal);
+            }
+        } catch(e) {}
+    }
+
+    function updateAppAlarms(j) {
+        if (!window.Android) return;
+        window.Android.cancelAllAlarms();
+        const days = { 2: 'senin', 3: 'senin', 4: 'senin', 5: 'senin', 6: 'jumat' };
+        Object.keys(days).forEach(d => {
+            const key = days[d];
+            if (j['in_'+key]) {
+                const [h, m] = j['in_'+key].split(':').map(Number);
+                let alarmM = m - 5; let alarmH = h;
+                if (alarmM < 0) { alarmM += 60; alarmH -= 1; }
+                window.Android.setRepeatingAlarm(parseInt(d), alarmH, alarmM, "Pengingat Absen Masuk", "5 Menit lagi masuk sekolah, yuk absen dulu!");
+                window.Android.setRepeatingAlarm(parseInt(d), h, m, "Waktunya Absen Masuk", "Sudah jam masuk, segera absen sekarang!");
+            }
+            if (j['out_'+key]) {
+                const [h, m] = j['out_'+key].split(':').map(Number);
+                window.Android.setRepeatingAlarm(parseInt(d), h, m, "Waktunya Absen Pulang", "Jam pelajaran selesai, jangan lupa absen pulang!");
+            }
+        });
     }
 
     async function saveSettings(t) {
         let data = {};
-        if (t==='gps') data = {lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value};
+        if (t==='gps') {
+            data = {lat: document.getElementById('set-lat').value, lng: document.getElementById('set-lng').value, radius: document.getElementById('set-radius').value};
+        } else if (t==='jadwal') {
+            data = {
+                in_senin: document.getElementById('in-senin').value,
+                out_senin: document.getElementById('out-senin').value,
+                in_jumat: document.getElementById('in-jumat').value,
+                out_jumat: document.getElementById('out-jumat').value
+            };
+        }
         setLoader(true);
-        await fetch(GAS_URL, { method:'POST', body: JSON.stringify({action:'saveSettings', type:t, settings:data}) });
-        setLoader(false); alert("Tersimpan.");
+        try {
+            await apiCall({action:'saveSettings', type:t, settings:data});
+            setLoader(false);
+            alert("Tersimpan.");
+            if (t==='jadwal') updateAppAlarms(data);
+        } catch(e) { setLoader(false); alert("Gagal menyimpan."); }
     }
 
     function closeCamera() { if(trackerTask) trackerTask.stop(); if(cameraStream) cameraStream.getTracks().forEach(t=>t.stop()); document.getElementById('camera-modal').style.display = 'none'; }
